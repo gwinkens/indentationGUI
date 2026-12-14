@@ -5,9 +5,9 @@ import os
 from pandas import ExcelWriter, DataFrame
 import numpy as np
 from PySide6.QtWidgets import QMessageBox # pylint: disable=no-name-in-module
-from . import __version__
 from .Tools4LoadingData import read_file_list
 from .Tools4hdf5 import NEXUS_CREATOR, nexus_file, nexus_group, nexus_field, nexus_name
+from .nexus_common import ENTRY_NAMES, nexus_entry, nexus_process
 
 def confirm_overwrite(parent, paths):
   """
@@ -604,23 +604,14 @@ def _export_hdf5(output_path, index_export_tab, parameters, win):
     win (class): MainWindow
   """
   with nexus_file(output_path) as hdf:
-    hdf.attrs['default'] = 'entry'
-    entry = nexus_group(hdf, 'entry', 'NXentry', default='results')
     material = next((value for name, value, _, _ in parameters if name == 'material_name'), '')
     title = NEXUS_ANALYSES[index_export_tab] + (f' of {material}' if material else '')
-    nexus_field(entry, 'title', title)
-    nexus_field(entry, 'program_name', NEXUS_CREATOR).attrs['version'] = __version__
-    if material:
-      sample = nexus_group(entry, 'sample', 'NXsample')
-      nexus_field(sample, 'name', material)
-    analysis = nexus_group(entry, 'analysis', 'NXprocess')
-    nexus_field(analysis, 'program', f'{NEXUS_CREATOR}: {NEXUS_ANALYSES[index_export_tab]}')
-    nexus_field(analysis, 'version', __version__)
-    nexus_field(analysis, 'date', hdf.attrs['file_time'])
+    entry = nexus_entry(hdf, title, sample=material, default='results')
+    analysis = nexus_process(entry, 'analysis', f'{NEXUS_CREATOR}: {NEXUS_ANALYSES[index_export_tab]}')
     group_parameters = nexus_group(analysis, 'parameters', 'NXparameters')
     for name, value, units, long_name in parameters:
       nexus_field(group_parameters, name, value, units=units, long_name=long_name)
-    used_names = {'title', 'program_name', 'sample', 'analysis', 'results'}
+    used_names = ENTRY_NAMES | {'analysis', 'results'}
 
     if index_export_tab == 0:
       _nexus_data(entry, 'results', [

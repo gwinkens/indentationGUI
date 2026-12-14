@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "micromechanics-indentationGUI"
+abstract: "GUI for nanoindentation data."
+authors:
+  - family-names: Yang
+    given-names: Weiguang
+  - family-names: Brinckmann
+    given-names: Steffen
+  - family-names: Winkens
+    given-names: Georg
+    affiliation: "Forschungszentrum Jülich"
+    orcid: "https://orcid.org/0000-0003-0758-1306"
+  - name: "Micromechanics Team"
+version: 0.2.7
+license: MIT
+doi: 10.5281/zenodo.11563149
+repository-code: "https://github.com/micromechanics/indentationGUI"
+url: "https://micromechanics.github.io/indentationGUI/"
+keywords:
+  - nanoindentation
+  - micromechanics
+  - GUI
